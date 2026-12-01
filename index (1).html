@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#5b5bd6"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>पढ़ाई साथी</title>
+<style>
+:root{--bg:#f4f5fb;--cd:#fff;--tx:#1a1d29;--mu:#6b7280;--pr:#5b5bd6;--on:#fff;--bd:#e2e5ef;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11131b;--cd:#1b1e2a;--tx:#eef0f7;--mu:#9aa3b2;--pr:#8f8fff;--on:#11131b;--bd:#2b3042;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11131b;--cd:#1b1e2a;--tx:#eef0f7;--mu:#9aa3b2;--pr:#8f8fff;--on:#11131b;--bd:#2b3042;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,"Noto Sans Devanagari",sans-serif}
+.w{max-width:480px;margin:0 auto;padding:16px}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}
+input,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;margin:6px 0}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--pr);color:var(--on);width:100%;margin-top:6px;cursor:pointer}
+button.g{background:transparent;color:var(--pr);border:1px solid var(--bd)}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gr button{padding:18px 8px;background:var(--cd);color:var(--tx);border:1px solid var(--bd);font-weight:600;margin:0}
+.row{display:flex;gap:12px;align-items:center}
+.av{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--bd)}
+.mu{color:var(--mu);font-size:14px}
+.er{color:#dc2626;font-size:14px;min-height:20px}
+.ch{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.ch button{width:auto;padding:8px 12px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);margin:0;font-size:14px}
+.ch button.on{background:var(--pr);color:var(--on)}
+#out{white-space:pre-wrap;word-break:break-word}
+</style></head><body><div id="app"></div><button id="ib" hidden style="position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto;max-width:448px;margin:0 auto;box-shadow:0 4px 16px rgba(0,0,0,.3)">📲 ऐप इंस्टॉल करें</button>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={codes:{},xp:0,streak:0,last:''},U=new Set(),OW=false,MODE='qa',tmp={};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('ps')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('ps',JSON.stringify(S))}catch(e){}};
+const err=t=>{const e=$('#er');if(e)e.textContent=t};
+const SUBJ=c=>c<=8?['हिंदी','English','गणित','विज्ञान','सामाजिक विज्ञान','संस्कृत']:c<=10?['हिंदी','English','गणित','विज्ञान','सामाजिक विज्ञान']:['Physics','Chemistry','गणित','Biology','English','हिंदी','Computer Science'];
+const lvl=()=>S.xp<50?'🌱 नया सितारा':S.xp<200?'📘 मेहनती':S.xp<500?'🚀 टॉपर':'🏆 चैंपियन';
+function tick(){const t=new Date().toISOString().slice(0,10);if(S.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=S.last===y?S.streak+1:1;S.last=t;save()}
+function view(title,inner,back){app.innerHTML=`<div class="w"><div class="c"><h2>${title}</h2>${inner}${back?'<button class="g" id="bk">पीछे</button>':''}</div></div>`;if(back)$('#bk').onclick=back}
+function shrink(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(f)}
+
+function login(){tmp={};
+view('🎓 पढ़ाई साथी में आइए',`<div class="row"><img class="av" id="pv" alt=""><div class="mu">अपना फ़ोटो चुनिए</div></div><input id="pf" type="file" accept="image/*"><input id="nm" placeholder="आपका नाम"><input id="mb" inputmode="numeric" maxlength="10" placeholder="मोबाइल नंबर (10 अंक)"><input id="pw" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)"><div class="er" id="er"></div><button id="go">आगे बढ़ें</button><div class="mu">डेमो वर्ज़न: OTP और डेटा सिर्फ़ इसी फ़ोन में रहते हैं।</div>`);
+$('#pf').onchange=e=>{const f=e.target.files[0];if(f)shrink(f,d=>{tmp.photo=d;$('#pv').src=d})};
+$('#go').onclick=()=>{const d={name:$('#nm').value.trim(),phone:$('#mb').value.trim(),pw:$('#pw').value,photo:tmp.photo};
+if(!d.name)return err('नाम लिखिए');if(!/^\d{10}$/.test(d.phone))return err('10 अंकों का मोबाइल नंबर डालिए');if(d.pw.length<6)return err('पासवर्ड कम से कम 6 अक्षर का हो');
+if(S.user&&S.user.phone===d.phone){if(S.user.pw!==d.pw)return err('पासवर्ड गलत है');return home()}
+if(!d.photo)return err('फ़ोटो चुनिए');otp(d)}}
+
+function otp(d){const code=String(Math.floor(100000+Math.random()*900000));
+view('OTP वेरिफ़िकेशन',`<div class="mu">डेमो में असली SMS नहीं जाता। आपका OTP: <b>${code}</b></div><input id="ot" inputmode="numeric" placeholder="OTP डालिए"><div class="er" id="er"></div><button id="go">वेरिफ़ाई करें</button>`,login);
+$('#go').onclick=()=>{if($('#ot').value.trim()!==code)return err('OTP गलत है');S.user=d;save();home()}}
+
+function home(){tick();const u=S.user;
+app.innerHTML=`<div class="w"><div class="c row"><img class="av" src="${u.photo}" alt=""><div><b>${esc(u.name)}</b><div class="mu">${lvl()} · ⭐ ${S.xp} XP · 🔥 ${S.streak} दिन</div></div></div><div class="c"><h2>अपनी कक्षा चुनिए</h2><div class="gr">${[6,7,8,9,10,11,12].map(c=>`<button data-c="${c}">कक्षा ${c} ${S.codes[c]?'🔒':'🔓'}</button>`).join('')}</div></div><button class="g" id="ow">👑 Owner पैनल</button><button class="g" id="lo">बाहर निकलें</button></div>`;
+app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>enter(+b.dataset.c));$('#ow').onclick=owner;$('#lo').onclick=()=>{OW=false;U.clear();login()}}
+
+function enter(c){if(!S.codes[c]||U.has(c))return subj(c);
+view(`कक्षा ${c} का कोड`,`<input id="cd" placeholder="Owner से मिला कोड"><div class="er" id="er"></div><button id="go">अंदर जाएँ</button>`,home);
+$('#go').onclick=()=>{if($('#cd').value.trim()===S.codes[c]){U.add(c);subj(c)}else err('कोड गलत है')}}
+
+function subj(c){const E=['📖','🔤','🧮','🔬','🌍','🕉️','💻'];
+view(`कक्षा ${c} · विषय चुनिए`,`<div class="gr">${SUBJ(c).map((s,i)=>`<button data-s="${i}">${E[i]} ${esc(s)}</button>`).join('')}</div>`,home);
+app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>tutor(c,SUBJ(c)[+b.dataset.s]))}
+
+function tutor(c,s){
+view(`कक्षा ${c} · ${esc(s)}`,`<div class="mu">किताब या नोट्स का स्क्रीनशॉट डालिए, या सवाल लिखिए।</div><input id="fl" type="file" accept="image/*"><textarea id="tx" rows="3" placeholder="या यहाँ पाठ या सवाल लिखिए"></textarea><div class="ch"><button data-m="qa">❓ प्रश्न-उत्तर</button><button data-m="ex">💡 समझाओ</button><button data-m="qz">🎯 क्विज़</button></div><button id="go">✨ AI से पूछो</button><div class="er" id="er"></div><div id="out"></div>`,()=>subj(c));
+const sync=()=>app.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));sync();
+app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;sync()});
+$('#go').onclick=()=>ask(c,s)}
+
+async function ask(c,s){const f=$('#fl').files[0],t=$('#tx').value.trim(),o=$('#out');err('');
+if(!f&&!t)return err('स्क्रीनशॉट डालिए या कुछ लिखिए');
+let sm=null;try{sm=window.claude?await claude.use('sample'):null}catch(e){}
+if(!sm){o.textContent='AI अभी इस व्यू में चालू नहीं है। असली ऐप में इसे AI सर्विस से जोड़ना होगा।';return}
+if(f){let im=false;try{im=(await sm.limits()).images}catch(e){}if(!im)return err('यहाँ फ़ोटो से पूछना चालू नहीं है, सवाल टाइप कीजिए')}
+const P={qa:'इस पाठ से 6 से 8 ज़रूरी प्रश्न और उनके सरल उत्तर बनाओ।',ex:'इसे आसान भाषा में उदाहरण के साथ समझाओ।',qz:'इससे 5 बहुविकल्पीय प्रश्न (MCQ) बनाओ और अंत में सही उत्तर दो।'}[MODE];
+o.textContent='⏳ सोच रहा हूँ…';
+try{const r=await sm(`कक्षा ${c}, विषय ${s}। ${P} जवाब सरल हिंदी में, सादे टेक्स्ट में दो।\n\n${t}`,f?{images:[f]}:{});o.textContent=r.text;S.xp+=10;save()}
+catch(e){o.textContent='';err(e&&e.code==='not_granted'?'AI की इजाज़त नहीं मिली':'अभी जवाब नहीं आया, फिर कोशिश कीजिए')}}
+
+function owner(){
+if(!S.owner){view('Owner पासवर्ड बनाइए','<input id="op" type="password" placeholder="नया पासवर्ड (6+ अक्षर)"><div class="er" id="er"></div><button id="go">सेव करें</button>',home);
+$('#go').onclick=()=>{const v=$('#op').value;if(v.length<6)return err('कम से कम 6 अक्षर');S.owner=v;OW=true;save();owner()};return}
+if(!OW){view('Owner लॉगिन','<input id="op" type="password" placeholder="Owner पासवर्ड"><div class="er" id="er"></div><button id="go">खोलें</button>',home);
+$('#go').onclick=()=>{if($('#op').value===S.owner){OW=true;owner()}else err('पासवर्ड गलत है')};return}
+view('👑 कक्षा के कोड',`<div class="mu">हर कक्षा के लिए अपनी पसंद का कोड लिखिए। खाली छोड़ने पर कक्षा खुली रहेगी।</div>${[6,7,8,9,10,11,12].map(c=>`<div class="row"><b style="min-width:70px">कक्षा ${c}</b><input data-k="${c}" value="${esc(S.codes[c]||'')}" placeholder="कोड"></div>`).join('')}<div class="er" id="er"></div><button id="go">सेव करें</button>`,home);
+$('#go').onclick=()=>{app.querySelectorAll('input[data-k]').forEach(i=>{const v=i.value.trim();if(v)S.codes[i.dataset.k]=v;else delete S.codes[i.dataset.k]});save();home()}}
+
+login();
+let DP=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e;$('#ib').hidden=false});
+$('#ib').onclick=async()=>{if(!DP)return;DP.prompt();await DP.userChoice;DP=null;$('#ib').hidden=true};
+addEventListener('appinstalled',()=>{$('#ib').hidden=true});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
